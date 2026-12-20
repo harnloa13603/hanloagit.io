@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Use TanStack Start file routes and reusable portfolio components; this keeps the requested React interface compatible with hosting.
+- Store public portfolio content and private contact messages in Lovable Cloud, with admin rights in protected user_roles and editable identity in profiles; RLS enforces access independently of the UI.
+- Contact submissions use a validated server function and owner notification; public callers never receive stored private messages.

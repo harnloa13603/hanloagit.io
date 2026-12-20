@@ -1,0 +1,13 @@
+import { queryOptions } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { z } from 'zod';
+import commerce from '@/assets/project-commerce.png.asset.json';
+import security from '@/assets/project-security.png.asset.json';
+import python from '@/assets/project-python.png.asset.json';
+import network from '@/assets/project-network.png.asset.json';
+export const projectImages: Record<string,string> = {'Web Development':commerce.url, Cybersecurity:security.url,Python:python.url,Networking:network.url};
+export const contactSchema = z.object({name:z.string().trim().min(1,'Please enter your name.').max(100),email:z.email('Please enter a valid email.').max(255),subject:z.string().trim().min(1,'Please enter a subject.').max(200),message:z.string().trim().min(1,'Please enter your message.').max(5000),trap:z.string().max(200).default('')});
+export const safeUrl = z.union([z.literal(''),z.url().refine(v=>v.startsWith('https://'),'Use an HTTPS link.')]);
+export const projectSchema=z.object({title:z.string().trim().min(1).max(100),description:z.string().trim().min(1).max(2000),category:z.enum(['Web Development','Python','Cybersecurity','Networking']),technologies:z.array(z.string().max(40)).max(20),image_url:safeUrl,demo_url:safeUrl,github_url:safeUrl});
+export const portfolioOptions=queryOptions({queryKey:['portfolio'],queryFn:async()=>{const [p,s,c]=await Promise.all([supabase.from('projects').select('*').order('created_at',{ascending:true}),supabase.from('skills').select('*').order('position'),supabase.from('portfolio_content').select('*').eq('id','main').single()]); if(p.error||s.error||c.error)throw new Error('Portfolio content could not load. Please try again.');return {projects:p.data,skills:s.data,content:c.data};}});
+export type Portfolio=Awaited<ReturnType<NonNullable<typeof portfolioOptions.queryFn>>>;
